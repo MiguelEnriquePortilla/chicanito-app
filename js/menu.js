@@ -3,6 +3,15 @@ const MENU_VERSION = "20261016";
 const CATEGORIAS = {"rostizados": "ROSTI", "crujientes": "CRUJI", "costillas": "Costillas", "complementos": "Complementos", "salsas": "Salsas y adobos"};
 const PAQUETES = [
   {
+    id: 'cruji-biscuit',
+    categoria: 'crujientes',
+    nombre: 'Cruji Biscuit',
+    precio: 69,
+    imagen: 'assets/menu/cruji-biscuit.webp',
+    descripcionCorta: 'Biscuit doradito con pollo Cruji y un toque de Miel Picante.',
+    variantes: [],
+  },
+  {
     "id": "paquete-1",
     "categoria": "rostizados",
     "nombre": "Chicanito",

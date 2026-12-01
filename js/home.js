@@ -81,11 +81,12 @@ function renderFeed() {
       </button>
     </div>
   ` : '';
-  const renderPackage = (p) => `
-    <article class="catalog-item" id="feed-${p.id}" data-id="${p.id}">
-      <img src="${p.imagen}" alt="" loading="lazy" width="60" height="76">
+  const featuredBiscuit = PAQUETES.find((p) => p.id === 'cruji-biscuit');
+  const renderPackage = (p, featured = false) => `
+    <article class="catalog-item${featured ? ' catalog-featured' : ''}" id="${featured ? 'featured' : 'feed'}-${p.id}" data-id="${p.id}">
+      <img src="${p.imagen}" alt="" ${featured ? 'fetchpriority="high" width="640" height="640"' : 'loading="lazy" width="60" height="76"'}>
       <div class="catalog-copy">
-        <h3>${p.nombre}</h3>
+        ${featured ? `<p class="catalog-featured-label">Nuevo</p><h2>${p.nombre}</h2>` : `<h3>${p.nombre}</h3>`}
         ${p.caption ? `<p class="feed-card-caption">${p.caption}</p>` : ''}
         <p class="catalog-description">${p.descripcionCorta}</p>
         <strong class="catalog-price">${formatoMoneda(p.precio)}</strong>
@@ -107,10 +108,11 @@ function renderFeed() {
       </div>
       ${dipBanner}
     </section>
+    ${featuredBiscuit ? renderPackage(featuredBiscuit, true) : ''}
     ${categoriasPaquetes().map(cat => `
       <section class="catalog-section" id="menu-${cat}">
         <h2>${CATEGORIAS[cat]}</h2>
-        <div class="catalog-grid">${PAQUETES.filter(p => p.categoria === cat).map(renderPackage).join('')}</div>
+        <div class="catalog-grid">${PAQUETES.filter(p => p.categoria === cat).map((p) => renderPackage(p)).join('')}</div>
       </section>
     `).join('')}
   `;
@@ -271,14 +273,14 @@ function refreshFeedHearts() {
   PAQUETES.forEach((p) => {
     const items = cart.filter(item => item.tipo === 'paquete' && item.refId === p.id);
     const cantidad = items.reduce((sum, item) => sum + item.cantidad, 0);
-    const btn = feedContainerEl.querySelector(`.heart-btn[data-id="${p.id}"]`);
-    if (!btn) return;
-    const card = btn.closest('.catalog-item');
-    card.querySelector('.heart-count').textContent = cantidad;
-    const minus = card.querySelector('.catalog-minus');
-    minus.disabled = cantidad === 0;
-    const hasChoices = items.length > 1;
-    minus.setAttribute('aria-label', hasChoices ? `Revisar opciones de ${p.nombre} en el carrito` : `Quitar una unidad de ${p.nombre}`);
+    feedContainerEl.querySelectorAll(`.heart-btn[data-id="${p.id}"]`).forEach((btn) => {
+      const card = btn.closest('.catalog-item');
+      card.querySelector('.heart-count').textContent = cantidad;
+      const minus = card.querySelector('.catalog-minus');
+      minus.disabled = cantidad === 0;
+      const hasChoices = items.length > 1;
+      minus.setAttribute('aria-label', hasChoices ? `Revisar opciones de ${p.nombre} en el carrito` : `Quitar una unidad de ${p.nombre}`);
+    });
   });
 }
 

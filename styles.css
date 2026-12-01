@@ -882,6 +882,27 @@ body:has(.order-bar) .modal-sheet {
   .catalog-item { grid-template-columns: minmax(0, 1fr) auto; }
   .catalog-item > img { display: none; }
 }
+/* Featured launch uses the same item controls as the CRUJI catalog. */
+.catalog-featured {
+  grid-template-columns: clamp(96px, 20vw, 180px) minmax(0, 1fr) auto;
+  gap: clamp(10px, 2vw, 24px);
+  margin-bottom: 32px;
+  border-color: var(--red);
+}
+.catalog-featured > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.catalog-featured-label { color: var(--red); font-size: .75rem; font-weight: 800; text-transform: uppercase; }
+.catalog-featured h2 { font: 400 clamp(1.55rem, 4vw, 2.65rem)/1 var(--font-display); }
+.catalog-featured .catalog-price { font-size: 1.2rem; }
+@media (max-width: 560px) {
+  .catalog-featured { grid-template-columns: 96px minmax(0, 1fr); }
+  .catalog-featured > img { grid-row: span 2; align-self: start; }
+  .catalog-featured .catalog-actions { grid-column: 2; }
+}
 @media (prefers-reduced-motion: reduce) {
   .catalog-actions button, .order-bar button, .modal-sheet, .cart-drawer, .variant-option { transition: none; animation: none; }
   .catalog-actions button:active:not(:disabled), .order-bar button:active:not(:disabled) { transform: none; }
