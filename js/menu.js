@@ -536,7 +536,15 @@ const PAQUETES = [
     "detalleFijo": "250 g aprox.; $0.36/g. Importe sujeto al peso real."
   }
 ];
+const RELLENO_NAVIDENO = {
+  id: 'relleno-navideno',
+  categoria: 'complementos',
+  nombre: 'Relleno Navideño',
+  tamanos: [{ label: '250 g', precio: 70 }],
+};
+
 const A_LA_CARTA = [
+  RELLENO_NAVIDENO,
   {
     "id": "comp-arroz",
     "categoria": "complementos",

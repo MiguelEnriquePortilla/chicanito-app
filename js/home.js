@@ -108,6 +108,16 @@ function renderFeed() {
       </div>
       ${dipBanner}
     </section>
+    ${isChristmasSeason() ? `
+      <section id="christmas-banner" class="christmas-banner" aria-labelledby="christmas-title">
+        <img src="assets/menu/navidad-2026.webp" width="960" height="640" alt="">
+        <div>
+          <h2 id="christmas-title">Todo diciembre es Navidad en Chicanito</h2>
+          <p>Pollo + relleno + ensalada navideña</p>
+          <button id="christmas-extras-btn" type="button">Ver complementos</button>
+        </div>
+      </section>
+    ` : ''}
     ${featuredBiscuit ? renderPackage(featuredBiscuit, true) : ''}
     ${categoriasPaquetes().map(cat => `
       <section class="catalog-section" id="menu-${cat}">
@@ -117,6 +127,9 @@ function renderFeed() {
     `).join('')}
   `;
 
+  feedContainerEl.querySelector('#christmas-extras-btn')?.addEventListener('click', () => {
+    tabsEl.querySelector('[data-cat="complementos"]').click();
+  });
   feedContainerEl.querySelector('#crujidip-banner-btn')?.addEventListener('click', () => {
     if (!isCrujiDipPromotion()) {
       renderSeasonalBanner();
@@ -163,7 +176,7 @@ const closeModalBtn = document.getElementById('close-modal-btn');
 function onHeartTap(id) {
   const paquete = PAQUETES.find((p) => p.id === id);
   if (!productoDisponible(paquete)) { mostrarToast('Este producto solo está disponible los jueves.'); return; }
-  if (!paquete.variantes || paquete.variantes.length === 0) {
+  if (!paquete.variantes?.length && !isChristmasSeason()) {
     addToCart({
       tipo: 'paquete',
       refId: paquete.id,
@@ -185,7 +198,7 @@ function abrirModalVariantes(paquete, cartUid = null) {
   modalItemName.textContent = paquete.nombre;
   modalAddBtn.textContent = cartUid ? 'Guardar elección' : 'Agregar al carrito';
   modalItemPrice.textContent = formatoMoneda(paquete.precio);
-  modalVariants.innerHTML = paquete.variantes
+  modalVariants.innerHTML = (paquete.variantes || [])
     .map(
       (grupo) => `
         <div class="variant-group" data-group="${grupo.id}">
@@ -198,6 +211,16 @@ function abrirModalVariantes(paquete, cartUid = null) {
     )
     .join('');
 
+  if (!cartUid && isChristmasSeason()) {
+    const portion = RELLENO_NAVIDENO.tamanos[0];
+    modalVariants.insertAdjacentHTML('beforeend', `
+      <label class="christmas-extra">
+        <input id="christmas-extra" type="checkbox">
+        Agregar ${RELLENO_NAVIDENO.nombre} · ${portion.label} · ${formatoMoneda(portion.precio)}
+      </label>
+    `);
+    modalVariants.querySelector('#christmas-extra').addEventListener('change', checkModalComplete);
+  }
   modalVariants.querySelectorAll('.variant-group').forEach((groupEl) => {
     const groupId = groupEl.dataset.group;
     groupEl.querySelectorAll('.variant-option').forEach((opt) => {
@@ -210,33 +233,40 @@ function abrirModalVariantes(paquete, cartUid = null) {
     });
   });
 
-  modalAddBtn.disabled = true;
+  checkModalComplete();
   variantModal.classList.remove('hidden');
 }
 
 function checkModalComplete() {
-  const completo = modalPaquete.variantes.every((g) => modalSeleccion[g.id]);
+  const completo = (modalPaquete.variantes || []).every((g) => modalSeleccion[g.id]);
   modalAddBtn.disabled = !completo;
-  modalItemPrice.textContent = formatoMoneda(precioSeleccion(modalPaquete, modalSeleccion));
+  const extra = selectedChristmasExtra() ? RELLENO_NAVIDENO.tamanos[0].precio : 0;
+  modalItemPrice.textContent = formatoMoneda(precioSeleccion(modalPaquete, modalSeleccion) + extra);
+}
+
+function selectedChristmasExtra() {
+  return isChristmasSeason() && modalVariants.querySelector('#christmas-extra')?.checked;
 }
 
 modalAddBtn.addEventListener('click', () => {
   refreshSeasonalProducts();
-  if (!modalPaquete.variantes.every(g => modalSeleccion[g.id])) return;
-  const detalle = modalPaquete.variantes.filter(g => g.id !== 'crujiDip')
+  const groups = modalPaquete.variantes || [];
+  if (!groups.every(g => modalSeleccion[g.id])) return;
+  const detalle = groups.filter(g => g.id !== 'crujiDip')
     .map((g) => `${g.label}: ${modalSeleccion[g.id]}`).join(' · ');
   const selectedItem = {
     tipo: 'paquete',
     refId: modalPaquete.id,
     nombre: modalPaquete.nombre,
     precioUnitario: precioSeleccion(modalPaquete, modalSeleccion),
-    detalleVariantes: detalle,
+    detalleVariantes: detalle || modalPaquete.detalleFijo || '',
     crujiDip: isCrujiDipPromotion() && modalPaquete.id === 'paquete-4' ? modalSeleccion.crujiDip : undefined,
   };
   if (modalCartUid) {
     saveCart(getCart().map(item => item.uid === modalCartUid ? {...item, ...selectedItem} : item));
   } else {
     addToCart(selectedItem);
+    if (selectedChristmasExtra()) addCartaItem(RELLENO_NAVIDENO, RELLENO_NAVIDENO.tamanos[0]);
   }
   variantModal.classList.add('hidden');
   refreshCartUI();
@@ -300,11 +330,22 @@ function renderCartaRow(item) {
   `;
 }
 
+function addCartaItem(item, tamano) {
+  addToCart({
+    tipo: 'ala_carta',
+    refId: item.id,
+    nombre: item.nombre,
+    precioUnitario: tamano.precio,
+    detalleVariantes: tamano.label,
+  });
+}
+
 function renderALaCarta() {
   const categorias = categoriasALaCarta();
   alacartaContainerEl.innerHTML = categorias
     .map((cat) => {
-      const items = A_LA_CARTA.filter((a) => a.categoria === cat);
+      const items = A_LA_CARTA.filter((a) => a.categoria === cat &&
+        (a !== RELLENO_NAVIDENO || isChristmasSeason()));
       return `
         <section class="menu-section" id="alacarta-${cat}">
           <h2 class="menu-section-title">${CATEGORIAS[cat]}</h2>
@@ -327,13 +368,11 @@ function renderALaCarta() {
     });
     row.querySelector('.add-btn').addEventListener('click', () => {
       const tamano = item.tamanos[tamanoIdx];
-      addToCart({
-        tipo: 'ala_carta',
-        refId: item.id,
-        nombre: item.nombre,
-        precioUnitario: tamano.precio,
-        detalleVariantes: tamano.label,
-      });
+      if (item === RELLENO_NAVIDENO && !isChristmasSeason()) {
+        renderSeasonalBanner();
+        return;
+      }
+      addCartaItem(item, tamano);
       refreshCartUI();
       flashAdded(row.querySelector('.add-btn'));
     });
@@ -501,6 +540,10 @@ function renderSeasonalBanner() {
   if (previous !== PAQUETES[0]?.id || (dipCaption || '') !== (renderedCaption || '')) {
     renderTabs();
     renderFeed();
+  }
+  if (Boolean(document.getElementById('christmas-banner')) !== isChristmasSeason()) {
+    renderFeed();
+    renderALaCarta();
   }
   const campaign = activeCampaign();
   const banner = document.getElementById('seasonal-banner');

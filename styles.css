@@ -756,6 +756,41 @@ body.is-leaving {
   display: block;
   padding: 12px 16px;
 }
+.christmas-banner {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  background: #790b14;
+  color: #fff7ec;
+}
+.christmas-banner img { display: block; width: 100%; height: auto; }
+.christmas-banner div { padding: clamp(20px, 4vw, 48px); }
+.christmas-banner h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(30px, 4vw, 56px); line-height: 1; }
+.christmas-banner p { margin: 12px 0 18px; }
+.christmas-banner button {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: #fff7ec;
+  color: #790b14;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.christmas-extra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+  cursor: pointer;
+}
+.christmas-extra input { width: 18px; height: 18px; flex: none; }
+@media (max-width: 600px) {
+  .christmas-banner { grid-template-columns: 1fr; }
+}
 /* Catalog and persistent order summary */
 :root { --catalog-width: 1120px; --order-bar-height: 84px; }
 body:has(.order-bar) { padding-bottom: calc(var(--order-bar-height) + env(safe-area-inset-bottom)); }

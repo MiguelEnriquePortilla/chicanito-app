@@ -31,6 +31,10 @@ function businessDate(now = new Date()) {
 const CRUJI_DIP_FLAVORS = ['Diablo Chicanito', 'BBQ JOJUTOWN', 'Limón Pimienta',
   'Ranch Jalapeño', 'Miel Picante', 'Buffalo', 'Parmesano'];
 
+function isChristmasSeason(now = new Date()) {
+  return businessDate(now).startsWith('2026-12-');
+}
+
 function isCrujiDipPromotion(now = new Date()) {
   const date = businessDate(now);
   return '2026-11-01' <= date && date <= '2026-11-30';
@@ -63,6 +67,7 @@ function applySeasonalPromotion(cart, now = new Date()) {
   const campaign = activeCampaign(now);
   const paidItems = cart.filter((item) => item.tipo !== 'promocion' &&
     (item.refId !== 'cruji-pilon-octubre-2026' || campaign?.id === 'octubre-2026') &&
+    (item.refId !== RELLENO_NAVIDENO.id || isChristmasSeason(now)) &&
     !item.refId?.startsWith('bravas-') &&
     !(item.tipo === 'paquete' && item.precioUnitario === 229 &&
       ['paquete-3', 'paquete-4'].includes(item.refId)))

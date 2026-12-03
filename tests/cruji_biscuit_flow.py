@@ -27,14 +27,16 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT))) 
                 page.route('**/*', lambda route: route.continue_() if urlparse(route.request.url).hostname == '127.0.0.1' else route.abort())
                 page.route('**/api/crear-pedido', capture)
                 page.add_init_script("""{const D = Date; window.Date = class extends D {
-                  constructor(...a) { super(...(a.length ? a : ['2026-12-01T18:00:00Z'])); }
-                  static now() { return D.parse('2026-12-01T18:00:00Z'); }
+                  constructor(...a) { super(...(a.length ? a : ['2027-01-01T18:00:00Z'])); }
+                  static now() { return D.parse('2027-01-01T18:00:00Z'); }
                 };}""")
                 page.set_default_timeout(6500)
                 page.goto(f'http://127.0.0.1:{server.server_port}')
                 page.locator('#splash').wait_for(state='detached')
                 featured = page.locator('#featured-cruji-biscuit')
                 regular = page.locator('#menu-crujientes #feed-cruji-biscuit')
+                expect(page.locator('#christmas-banner')).to_have_count(0)
+                expect(page.locator('[data-id="relleno-navideno"]')).to_have_count(0)
                 expect(featured).to_be_in_viewport(timeout=2500)
                 expect(featured).to_contain_text('Cruji Biscuit')
                 expect(featured).to_contain_text('$69')
