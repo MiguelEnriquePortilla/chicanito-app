@@ -1,3 +1,17 @@
+## 3 de diciembre de 2026 · App de pedidos · Navidad publicada y sesión cerrada
+
+Miguel aprobó el resultado. [chicanito.app](https://chicanito.app/) muestra «Todo diciembre es Navidad en Chicanito» con pollo, relleno y ensalada navideña. «Ver complementos» lleva a la sección Complementos. El Relleno Navideño se vende a **$70 por 250 g (¼ de kilo)**. Se agrega desde Complementos o al elegir cualquier platillo. En el carrito, el relleno aparece como extra por separado. La ensalada navideña aparece en el cintillo. El cintillo y la opción de relleno tienen vigencia del 1 al 31 de diciembre de 2026 inclusive, hora de Ciudad de México.
+
+[Versión publicada · `aa948b5`](https://github.com/MiguelEnriquePortilla/chicanito-app/commit/aa948b5). En producción se verificaron el cintillo, la carga de la imagen y ambas formas de agregar el relleno a $70 a 390 y 1280 px. Al elegir un platillo se probó el pollo Chicanito. Las pruebas quedaron en el carrito.
+
+**Carteles para impresión.** Ambos muestran pollo desde $129, relleno desde $70 y ensalada desde $50. Tienen 3 mm de sangrado y el QR original aprobado, con destino verificado en chicanito.app. Las copias en Drive coinciden con los PDF finales.
+
+- [Cartel de 63 cm de ancho × 90 cm de alto](https://drive.google.com/file/d/1T3KRRTjTV3RNL9l2NpoYA8U5ktN_Sni2/view?usp=drivesdk).
+- [Cartel de 28 cm de ancho × 38 cm de alto](https://drive.google.com/file/d/1UcOwCeRYIg1Yet_efHq4bVWy9JgYTsX-/view?usp=drivesdk).
+- [Carpeta de campaña en Drive de Chicanito](https://drive.google.com/drive/folders/15LIUQpejRD55FLdIXvg_9A_23cR2GSFM).
+
+---
+
 > Menu actualizado el 16 octubre 2026: 20 originales pre-POSTER, precios y variantes vigentes, promo de octubre conservada. Detalle: [docs/menu-octubre-2026.md](docs/menu-octubre-2026.md).
 
 <div align="center">
