@@ -31,6 +31,12 @@ function businessDate(now = new Date()) {
 const CRUJI_DIP_FLAVORS = ['Diablo Chicanito', 'BBQ JOJUTOWN', 'Limón Pimienta',
   'Ranch Jalapeño', 'Miel Picante', 'Buffalo', 'Parmesano'];
 
+const PAQUETE_NAVIDENO = {
+  id: 'paquete-navideno-2026', nombre: 'Paquete Navideño', precio: 549,
+  detalleFijo: '1 pollo rostizado grande y completo + ½ kg de relleno navideño + ½ kg de ensalada rusa',
+  imagen: 'assets/menu/paquete-navideno-549.png', variantes: [],
+};
+
 function isChristmasSeason(now = new Date()) {
   return businessDate(now).startsWith('2026-12-');
 }
@@ -67,7 +73,7 @@ function applySeasonalPromotion(cart, now = new Date()) {
   const campaign = activeCampaign(now);
   const paidItems = cart.filter((item) => item.tipo !== 'promocion' &&
     (item.refId !== 'cruji-pilon-octubre-2026' || campaign?.id === 'octubre-2026') &&
-    (item.refId !== RELLENO_NAVIDENO.id || isChristmasSeason(now)) &&
+    (![RELLENO_NAVIDENO.id, PAQUETE_NAVIDENO.id].includes(item.refId) || isChristmasSeason(now)) &&
     !item.refId?.startsWith('bravas-') &&
     !(item.tipo === 'paquete' && item.precioUnitario === 229 &&
       ['paquete-3', 'paquete-4'].includes(item.refId)))
@@ -89,6 +95,10 @@ function applySeasonalPromotion(cart, now = new Date()) {
 function refreshSeasonalProducts(now = new Date()) {
   if (typeof PAQUETES === 'undefined') return;
   const campaign = activeCampaign(now);
+  const christmasIndex = PAQUETES.indexOf(PAQUETE_NAVIDENO);
+  if (isChristmasSeason(now)) {
+    if (christmasIndex < 0) PAQUETES.push(PAQUETE_NAVIDENO);
+  } else if (christmasIndex >= 0) PAQUETES.splice(christmasIndex, 1);
   const doce = PAQUETES.find(p => p.id === 'paquete-4');
   if (doce) {
     doce.variantes = doce.variantes.filter(g => g.id !== 'crujiDip');

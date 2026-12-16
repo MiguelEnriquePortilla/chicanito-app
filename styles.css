@@ -758,18 +758,19 @@ body.is-leaving {
 }
 .christmas-banner {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: min(40%, 432px) 1fr;
+  background-image: radial-gradient(ellipse at left, #b92219, transparent 80%);
   align-items: center;
   overflow: hidden;
   border-radius: 16px;
   margin-bottom: 20px;
-  background: #790b14;
+  background-color: #790b14;
   color: #fff7ec;
 }
 .christmas-banner img { display: block; width: 100%; height: auto; }
-.christmas-banner div { padding: clamp(20px, 4vw, 48px); }
+.christmas-banner div { padding: clamp(16px, 4vw, 48px); text-align: center; }
 .christmas-banner h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(30px, 4vw, 56px); line-height: 1; }
-.christmas-banner p { margin: 12px 0 18px; }
+.christmas-banner p { margin: 12px auto 20px; max-width: 34ch; text-wrap: balance; font-size: clamp(15px, 1.6vw, 22px); }
 .christmas-banner button {
   border: 0;
   border-radius: 999px;

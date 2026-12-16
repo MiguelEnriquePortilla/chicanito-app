@@ -110,11 +110,11 @@ function renderFeed() {
     </section>
     ${isChristmasSeason() ? `
       <section id="christmas-banner" class="christmas-banner" aria-labelledby="christmas-title">
-        <img src="assets/menu/navidad-2026.webp" width="960" height="640" alt="">
+        <img src="${PAQUETE_NAVIDENO.imagen}" width="960" height="1280" alt="">
         <div>
-          <h2 id="christmas-title">Todo diciembre es Navidad en Chicanito</h2>
-          <p>Pollo + relleno + ensalada navideña</p>
-          <button id="christmas-extras-btn" type="button">Ver complementos</button>
+          <h2 id="christmas-title">${PAQUETE_NAVIDENO.nombre}</h2>
+          <p>${PAQUETE_NAVIDENO.detalleFijo}</p>
+          <button id="christmas-package-btn" type="button">Agregar al pedido · ${formatoMoneda(PAQUETE_NAVIDENO.precio)}</button>
         </div>
       </section>
     ` : ''}
@@ -127,8 +127,10 @@ function renderFeed() {
     `).join('')}
   `;
 
-  feedContainerEl.querySelector('#christmas-extras-btn')?.addEventListener('click', () => {
-    tabsEl.querySelector('[data-cat="complementos"]').click();
+  feedContainerEl.querySelector('#christmas-package-btn')?.addEventListener('click', () => {
+    if (!isChristmasSeason()) return renderSeasonalBanner();
+    onHeartTap(PAQUETE_NAVIDENO.id);
+    openCart();
   });
   feedContainerEl.querySelector('#crujidip-banner-btn')?.addEventListener('click', () => {
     if (!isCrujiDipPromotion()) {
@@ -176,7 +178,7 @@ const closeModalBtn = document.getElementById('close-modal-btn');
 function onHeartTap(id) {
   const paquete = PAQUETES.find((p) => p.id === id);
   if (!productoDisponible(paquete)) { mostrarToast('Este producto solo está disponible los jueves.'); return; }
-  if (!paquete.variantes?.length && !isChristmasSeason()) {
+  if (paquete === PAQUETE_NAVIDENO || (!paquete.variantes?.length && !isChristmasSeason())) {
     addToCart({
       tipo: 'paquete',
       refId: paquete.id,
