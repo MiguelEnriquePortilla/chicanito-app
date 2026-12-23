@@ -213,6 +213,11 @@ function abrirModalVariantes(paquete, cartUid = null) {
     )
     .join('');
 
+  if (paquete.incluidos) {
+    const notice = document.createElement('p');
+    notice.textContent = paquete.descripcionCorta;
+    modalVariants.prepend(notice);
+  }
   if (!cartUid && isChristmasSeason()) {
     const portion = RELLENO_NAVIDENO.tamanos[0];
     modalVariants.insertAdjacentHTML('beforeend', `
@@ -261,7 +266,7 @@ modalAddBtn.addEventListener('click', () => {
     refId: modalPaquete.id,
     nombre: modalPaquete.nombre,
     precioUnitario: precioSeleccion(modalPaquete, modalSeleccion),
-    detalleVariantes: detalle || modalPaquete.detalleFijo || '',
+    detalleVariantes: [modalPaquete.incluidos, detalle || modalPaquete.detalleFijo].filter(Boolean).join(' · '),
     crujiDip: isCrujiDipPromotion() && modalPaquete.id === 'paquete-4' ? modalSeleccion.crujiDip : undefined,
   };
   if (modalCartUid) {
@@ -527,6 +532,10 @@ renderFeed();
 renderALaCarta();
 refreshCartUI();
 renderHoursBanner();
+if (localStorage.getItem('chicanito_costillas_changed')) {
+  mostrarToast('Cambiaron los precios y complementos de costilla. Vuelve a agregar tu paquete.');
+  localStorage.removeItem('chicanito_costillas_changed');
+}
 if (localStorage.getItem('chicanito_menu_changed')) {
  mostrarToast('Actualizamos el menú. Vuelve a agregar tus productos con los precios nuevos.');
  localStorage.removeItem('chicanito_menu_changed');

@@ -80,23 +80,13 @@
     "sha256": "99fc97a6a2307792b8a009cc0cb7ea66147b6b54a541b30fd4105eaa192a8b73"
   },
   {
-    "asset": "assets/menu/octubre-2026/cuarto-costilla-chicanita-129-45x80-qr.png",
-    "source": "07-MARKETING/MENU/02-ORIGINALES/Octubre-2026/cuarto-costilla-chicanita-129-45x80-qr.png",
-    "sha256": "9471ce3c405a7a8f0cc4ed0d2d57c375c8b7bf2300bf44559f03d8ed24c9b2dc"
-  },
-  {
-    "asset": "assets/menu/octubre-2026/medio-kilo-costilla-chicanita-249-45x80-qr.png",
-    "source": "07-MARKETING/MENU/02-ORIGINALES/Octubre-2026/medio-kilo-costilla-chicanita-249-45x80-qr.png",
-    "sha256": "0fe731ae90924dbf9e2f1e9efc974f84f2b4c171a9d66c954c5bacbee6c8b697"
-  },
-  {
-    "asset": "assets/menu/octubre-2026/un-kilo-costilla-chicanita-459-45x80-qr.png",
-    "source": "07-MARKETING/MENU/02-ORIGINALES/Octubre-2026/un-kilo-costilla-chicanita-459-45x80-qr.png",
-    "sha256": "e68c72363b9ce5473784abfd1171eac7b52a596f0eb32c6dc4078e6bbdf62871"
-  },
-  {
     "asset": "assets/menu/octubre-2026/costilla-sola-036g-45x80-qr.png",
     "source": "07-MARKETING/MENU/02-ORIGINALES/Octubre-2026/costilla-sola-036g-45x80-qr.png",
     "sha256": "0b53064cc8bf6dc3eac8046916a77fce123570c7e008083c8cc57389f2b486cf"
+  },
+  {
+    "asset": "assets/menu/costilla-espagueti-nopales.jpg",
+    "source": "Miniatura digital de Costilla Chicanita con espagueti y nopales",
+    "sha256": "b115d124793e53e907838973541a14eaf5bc3f1cb8a7299176f9b0f1556352b4"
   }
 ]

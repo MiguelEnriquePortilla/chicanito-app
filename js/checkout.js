@@ -5,7 +5,7 @@ function formatoMoneda(v) {
 }
 
 const cart = getCart();
-if (cart.length === 0) {
+if (cart.length === 0 || localStorage.getItem('chicanito_costillas_changed')) {
   window.location.href = 'index.html';
 }
 

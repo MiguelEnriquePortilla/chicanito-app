@@ -383,37 +383,11 @@ const PAQUETES = [
     "id": "paquete-8-cuarto",
     "categoria": "costillas",
     "nombre": "Cuarto de Costilla Chicanita",
-    "precio": 129,
-    "imagen": "assets/menu/octubre-2026/cuarto-costilla-chicanita-129-45x80-qr.png",
-    "descripcionCorta": "Adobo chico y 2 complementos medianos. Puedes repetir complemento.",
+    "precio": 249,
+    "imagen": "assets/menu/costilla-espagueti-nopales.jpg",
+    "descripcionCorta": "Adobo chico, espagueti y nopales medianos. Otros complementos se cobran aparte en Extras.",
     "caption": "",
     "variantes": [
-      {
-        "id": "complemento1",
-        "label": "Complemento 1",
-        "opciones": [
-          "Arroz",
-          "Espagueti cremoso",
-          "Codo cremoso",
-          "Ensalada campesina",
-          "Papas cambray",
-          "Nopales",
-          "Papas gajo"
-        ]
-      },
-      {
-        "id": "complemento2",
-        "label": "Complemento 2",
-        "opciones": [
-          "Arroz",
-          "Espagueti cremoso",
-          "Codo cremoso",
-          "Ensalada campesina",
-          "Papas cambray",
-          "Nopales",
-          "Papas gajo"
-        ]
-      },
       {
         "id": "adobo",
         "label": "Adobo",
@@ -425,43 +399,18 @@ const PAQUETES = [
         ]
       }
     ],
-    "arteMenu": true
+    "arteMenu": true,
+    "incluidos": "Espagueti y nopales"
   },
   {
     "id": "paquete-8-medio",
     "categoria": "costillas",
     "nombre": "Medio kilo de Costilla Chicanita",
-    "precio": 249,
-    "imagen": "assets/menu/octubre-2026/medio-kilo-costilla-chicanita-249-45x80-qr.png",
-    "descripcionCorta": "Adobo mediano y 2 complementos medianos. Puedes repetir complemento.",
+    "precio": 349,
+    "imagen": "assets/menu/costilla-espagueti-nopales.jpg",
+    "descripcionCorta": "Adobo mediano, espagueti y nopales medianos. Otros complementos se cobran aparte en Extras.",
     "caption": "",
     "variantes": [
-      {
-        "id": "complemento1",
-        "label": "Complemento 1",
-        "opciones": [
-          "Arroz",
-          "Espagueti cremoso",
-          "Codo cremoso",
-          "Ensalada campesina",
-          "Papas cambray",
-          "Nopales",
-          "Papas gajo"
-        ]
-      },
-      {
-        "id": "complemento2",
-        "label": "Complemento 2",
-        "opciones": [
-          "Arroz",
-          "Espagueti cremoso",
-          "Codo cremoso",
-          "Ensalada campesina",
-          "Papas cambray",
-          "Nopales",
-          "Papas gajo"
-        ]
-      },
       {
         "id": "adobo",
         "label": "Adobo",
@@ -473,43 +422,18 @@ const PAQUETES = [
         ]
       }
     ],
-    "arteMenu": true
+    "arteMenu": true,
+    "incluidos": "Espagueti y nopales"
   },
   {
     "id": "paquete-8-kilo",
     "categoria": "costillas",
     "nombre": "Un kilo de Costilla Chicanita",
-    "precio": 459,
-    "imagen": "assets/menu/octubre-2026/un-kilo-costilla-chicanita-459-45x80-qr.png",
-    "descripcionCorta": "Adobo grande y 2 complementos grandes. Puedes repetir complemento.",
+    "precio": 549,
+    "imagen": "assets/menu/costilla-espagueti-nopales.jpg",
+    "descripcionCorta": "Adobo grande, espagueti y nopales grandes. Otros complementos se cobran aparte en Extras.",
     "caption": "",
     "variantes": [
-      {
-        "id": "complemento1",
-        "label": "Complemento 1",
-        "opciones": [
-          "Arroz",
-          "Espagueti cremoso",
-          "Codo cremoso",
-          "Ensalada campesina",
-          "Papas cambray",
-          "Nopales",
-          "Papas gajo"
-        ]
-      },
-      {
-        "id": "complemento2",
-        "label": "Complemento 2",
-        "opciones": [
-          "Arroz",
-          "Espagueti cremoso",
-          "Codo cremoso",
-          "Ensalada campesina",
-          "Papas cambray",
-          "Nopales",
-          "Papas gajo"
-        ]
-      },
       {
         "id": "adobo",
         "label": "Adobo",
@@ -521,7 +445,8 @@ const PAQUETES = [
         ]
       }
     ],
-    "arteMenu": true
+    "arteMenu": true,
+    "incluidos": "Espagueti y nopales"
   },
   {
     "id": "costilla-sola",

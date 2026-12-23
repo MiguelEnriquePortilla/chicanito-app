@@ -13,9 +13,9 @@ for (const name of ['menu','promotions','cart']) {
 const evaluate = code => vm.runInContext(code,context);
 assert.equal(evaluate('PAQUETES.filter(p=>p.arteMenu).length'),20);
 assert.equal(evaluate("PAQUETES.find(p=>p.id==='paquete-9').precio"),89);
-assert.equal(evaluate("PAQUETES.find(p=>p.id==='paquete-8-cuarto').precio"),129);
-assert.equal(evaluate("PAQUETES.find(p=>p.id==='paquete-8-medio').precio"),249);
-assert.equal(evaluate("PAQUETES.find(p=>p.id==='paquete-8-kilo').precio"),459);
+assert.equal(evaluate("PAQUETES.find(p=>p.id==='paquete-8-cuarto').precio"),249);
+assert.equal(evaluate("PAQUETES.find(p=>p.id==='paquete-8-medio').precio"),349);
+assert.equal(evaluate("PAQUETES.find(p=>p.id==='paquete-8-kilo').precio"),549);
 assert.equal(evaluate("precioSeleccion(PAQUETES.find(p=>p.id==='crujipieza'),{pieza:'Pechuga'})"),30);
 assert.equal(evaluate("precioSeleccion(PAQUETES.find(p=>p.id==='cuarto-rosti-solo'),{corte:'Pechuga y ala'})"),60);
 assert.equal(evaluate("productoDisponible(PAQUETES.find(p=>p.id==='cruji-jueves'),new Date('2026-10-16T18:00:00Z'))"),false);
@@ -34,4 +34,19 @@ for (const asset of JSON.parse(await fs.readFile(new URL('docs/menu-assets.json'
   const crypto = await import('node:crypto');
   assert.equal(crypto.createHash('sha256').update(await fs.readFile(new URL(asset.asset,root))).digest('hex'),asset.sha256);
 }
-console.log('PASS: approved catalog, surcharges, Thursday, old carts, October promotion and 20 original image hashes');
+console.log('PASS: approved catalog, surcharges, Thursday, old carts, October promotion and catalog image hashes');
+
+const catalog = JSON.parse(await fs.readFile(new URL('docs/catalogo-digital.json', root), 'utf8'));
+for (const id of ['paquete-8-cuarto','paquete-8-medio','paquete-8-kilo','costilla-sola']) {
+  const item = JSON.parse(evaluate(`JSON.stringify(PAQUETES.find(p=>p.id==='${id}'))`));
+  assert.deepEqual(item,catalog.products.find(p=>p.id===id));
+  if (id === 'costilla-sola') {
+    assert.equal(item.precio,90);
+    assert.match(item.detalleFijo,/0\.36/);
+  } else {
+    assert.deepEqual(item.variantes.map(g=>g.id),['adobo']);
+    assert.equal(item.incluidos,'Espagueti y nopales');
+    assert.equal(item.imagen,'assets/menu/costilla-espagueti-nopales.jpg');
+  }
+}
+console.log('PASS: costillas, fixed sides, catalog and costilla sola');

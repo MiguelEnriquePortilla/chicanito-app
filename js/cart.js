@@ -11,7 +11,17 @@ function getCart() {
       localStorage.setItem(CART_KEY,'[]');
       return [];
     }
-    return applyPromotion(cart.filter(it=>it.tipo!=='paquete'||productoDisponible(PAQUETES.find(p=>p.id===it.refId))));
+    // Solo retirar paquetes de costilla anteriores al cambio de precio y guarniciones.
+    const vigentes = cart.filter(it => {
+      const producto = PAQUETES.find(p => p.id === it.refId);
+      return !producto?.incluidos || (it.precioUnitario === producto.precio &&
+        it.detalleVariantes?.startsWith(producto.incluidos + ' · '));
+    });
+    if (vigentes.length !== cart.length) {
+      saveCart(vigentes);
+      localStorage.setItem('chicanito_costillas_changed', '1');
+    }
+    return applyPromotion(vigentes.filter(it=>it.tipo!=='paquete'||productoDisponible(PAQUETES.find(p=>p.id===it.refId))));
   } catch (e) {
     return [];
   }
