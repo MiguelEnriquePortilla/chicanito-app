@@ -3,12 +3,12 @@
 // Protegido por ?key= en la URL, validado del lado del servidor (api/pedidos.js).
 
 function formatoMoneda(v) {
-  return `$${Number(v).toFixed(0)}`;
+  return `$${Number(v).toFixed(2).replace(/\.00$/, '')}`;
 }
 
 function formatoFecha(iso) {
   const d = new Date(iso);
-  return d.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+  return d.toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' });
 }
 
 function resumenItems(items) {
@@ -27,29 +27,33 @@ const summaryCountEl = document.getElementById('dash-summary-count');
 const summaryTotalEl = document.getElementById('dash-summary-total');
 const summaryPendientesEl = document.getElementById('dash-summary-pendientes');
 
-function renderResumenHoy(pedidos) {
-  const hoy = new Date().toLocaleDateString('es-MX');
-  const pedidosHoy = pedidos.filter((p) => new Date(p.creado_en).toLocaleDateString('es-MX') === hoy);
-  const totalHoy = pedidosHoy.reduce((sum, p) => sum + Number(p.total || 0), 0);
-  const pendientesHoy = pedidosHoy.filter((p) => (p.estado || 'pendiente') === 'pendiente').length;
-
-  summaryCountEl.textContent = pedidosHoy.length;
-  summaryTotalEl.textContent = formatoMoneda(totalHoy);
-  summaryPendientesEl.textContent = pendientesHoy;
-  summaryEl.style.display = pedidos.length ? 'flex' : 'none';
+function renderResumenHoy(resumen) {
+  summaryCountEl.textContent = resumen.entregados;
+  summaryTotalEl.textContent = formatoMoneda(resumen.ventas);
+  summaryPendientesEl.textContent = resumen.pendientes;
+  document.getElementById('dash-summary-cancelados').textContent = resumen.cancelados;
+  summaryEl.style.display = 'flex';
 }
 
-function actualizarEstado(id, estado, selectEl) {
-  selectEl.classList.remove('estado-pendiente', 'estado-entregado', 'estado-cancelado');
-  selectEl.classList.add(`estado-${estado}`);
-  fetch('/api/actualizar-pedido', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key, id, estado }),
-  })
-    .then((r) => r.json())
-    .then(() => cargarPedidos())
-    .catch(() => {});
+async function actualizarEstado(id, estado, selectEl) {
+  const anterior = selectEl.querySelector('option[selected]').value;
+  const controles = contentEl.querySelectorAll('.dash-estado');
+  controles.forEach((sel) => { sel.disabled = true; });
+  try {
+    const r = await fetch('/api/actualizar-pedido', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key, id, estado }),
+    });
+    if (!r.ok || !(await r.json()).updated) throw Error();
+  } catch {
+    selectEl.value = anterior;
+    subEl.textContent = 'No se pudo confirmar el cambio. Recarga para verificar el estado.';
+    summaryEl.style.display = 'none';
+    controles.forEach((sel) => { sel.disabled = false; });
+    return;
+  }
+  await cargarPedidos();
 }
 
 function renderTabla(pedidos) {
@@ -106,25 +110,25 @@ function cargarPedidos() {
   return fetch(`/api/pedidos?key=${encodeURIComponent(key)}`)
     .then((r) => {
       if (r.status === 401) throw new Error('denied');
+      if (!r.ok) throw Error('unavailable');
       return r.json();
     })
     .then((data) => {
       const pedidos = data.pedidos || [];
-      subEl.textContent = `${pedidos.length} pedido${pedidos.length === 1 ? '' : 's'} en total`;
+      subEl.textContent = 'Ventas de pedidos creados hoy y marcados como entregados · Hora de Ciudad de México · Últimos ' + pedidos.length + ' pedidos';
+      renderResumenHoy(data.resumen);
 
       if (pedidos.length === 0) {
-        summaryEl.style.display = 'none';
         contentEl.innerHTML = '<p class="dash-empty">Todavía no hay pedidos guardados.</p>';
         return;
       }
 
-      renderResumenHoy(pedidos);
       renderTabla(pedidos);
     })
-    .catch(() => {
+    .catch((err) => {
       subEl.textContent = '';
       summaryEl.style.display = 'none';
-      contentEl.innerHTML = '<p class="dash-denied">Acceso denegado. Verifica el link.</p>';
+      contentEl.textContent = err.message === 'denied' ? 'Acceso denegado. Verifica el enlace.' : 'No se pudieron consultar los pedidos. Recarga la página.';
     });
 }
 

@@ -4,6 +4,7 @@
 const { neon } = require('@neondatabase/serverless');
 
 module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'private, no-store');
   const token = process.env.DASHBOARD_TOKEN;
   const provided = req.query ? req.query.key : undefined;
 
@@ -14,7 +15,7 @@ module.exports = async (req, res) => {
 
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
-    res.status(200).json({ pedidos: [] });
+    res.status(503).json({ error: 'Pedidos no disponibles' });
     return;
   }
 
@@ -38,8 +39,25 @@ module.exports = async (req, res) => {
       )
     `;
     await sql`ALTER TABLE pedidos ADD COLUMN IF NOT EXISTS estado TEXT DEFAULT 'pendiente'`;
-    const rows = await sql`SELECT * FROM pedidos ORDER BY creado_en DESC LIMIT 200`;
-    res.status(200).json({ pedidos: rows });
+    // Mismo corte para la tabla y las ventas, incluso si hay más de 200 pedidos hoy.
+    const [result] = await sql`
+      WITH hoy AS (
+        SELECT
+          count(*) FILTER (WHERE estado = 'entregado')::int AS entregados,
+          COALESCE(sum(total) FILTER (WHERE estado = 'entregado'), 0) AS ventas,
+          count(*) FILTER (WHERE COALESCE(estado, 'pendiente') = 'pendiente')::int AS pendientes,
+          count(*) FILTER (WHERE estado = 'cancelado')::int AS cancelados
+        FROM pedidos
+        WHERE creado_en >= date_trunc('day', now(), 'America/Mexico_City')
+          AND creado_en < date_trunc('day', now(), 'America/Mexico_City') + interval '24 hours'
+      ), recientes AS (
+        SELECT * FROM pedidos ORDER BY creado_en DESC, id DESC LIMIT 200
+      )
+      SELECT row_to_json(hoy) AS resumen,
+        COALESCE((SELECT json_agg(r ORDER BY creado_en DESC, id DESC) FROM recientes r), '[]') AS pedidos
+      FROM hoy
+    `;
+    res.status(200).json(result);
   } catch (e) {
     res.status(500).json({ error: String(e) });
   }
