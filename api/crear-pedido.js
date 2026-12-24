@@ -8,6 +8,7 @@ async function asegurarTabla(sql) {
   await sql`
     CREATE TABLE IF NOT EXISTS pedidos (
       id SERIAL PRIMARY KEY,
+      folio_web TEXT UNIQUE,
       creado_en TIMESTAMPTZ NOT NULL DEFAULT now(),
       cliente_nombre TEXT,
       cliente_telefono TEXT,
@@ -43,12 +44,14 @@ module.exports = async (req, res) => {
 
     const { cliente, metodoEntrega, ubicacionTexto, notas, metodoPago, subtotal, envio, total, cart } = req.body || {};
 
+    const folio = typeof req.body?.folio === 'string' && /^CC-[A-F0-9]{12}$/.test(req.body.folio) ? req.body.folio : null;
     const [saved] = await sql`
       INSERT INTO pedidos
-        (cliente_nombre, cliente_telefono, metodo_entrega, ubicacion, notas, metodo_pago, subtotal, envio, total, items)
+        (folio_web, cliente_nombre, cliente_telefono, metodo_entrega, ubicacion, notas, metodo_pago, subtotal, envio, total, items)
       VALUES
-        (${cliente?.nombre || ''}, ${cliente?.telefono || ''}, ${metodoEntrega || ''}, ${ubicacionTexto || ''},
-         ${notas || ''}, ${metodoPago || ''}, ${subtotal || 0}, ${envio ?? null}, ${total || 0}, ${JSON.stringify(cart || [])}) RETURNING id
+        (${folio}, ${cliente?.nombre || ''}, ${cliente?.telefono || ''}, ${metodoEntrega || ''}, ${ubicacionTexto || ''},
+         ${notas || ''}, ${metodoPago || ''}, ${subtotal || 0}, ${envio ?? null}, ${total || 0}, ${JSON.stringify(cart || [])})
+      ON CONFLICT (folio_web) DO NOTHING RETURNING id
     `;
 
     if (process.env.FUDI_FUNNEL_READ && saved?.id && (req.body?.recorrido || req.body?.directo === true)) {

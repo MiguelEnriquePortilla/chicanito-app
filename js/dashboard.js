@@ -78,7 +78,7 @@ function renderTabla(pedidos) {
             const estado = p.estado || 'pendiente';
             return `
               <tr>
-                <td>${formatoFecha(p.creado_en)}</td>
+                <td>${formatoFecha(p.creado_en)}<br><b>${/^CC-[A-F0-9]{12}$/.test(p.folio_web) ? p.folio_web : '#' + Number(p.id)}</b></td>
                 <td>${p.cliente_nombre || ''}</td>
                 <td>${p.cliente_telefono || ''}</td>
                 <td><span class="dash-pill">${p.metodo_entrega === 'recoger' ? 'Recoger en tienda' : 'A domicilio'}</span></td>

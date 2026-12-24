@@ -9,6 +9,13 @@ if (!raw) {
   window.location.href = 'index.html';
 }
 const pedido = JSON.parse(raw);
+if (!/^CC-[A-F0-9]{12}$/.test(pedido.folio || '')) {
+  pedido.folio = 'CC-' + crypto.randomUUID().replaceAll('-', '').slice(0,12).toUpperCase();
+  sessionStorage.setItem('chicanito_pending_order', JSON.stringify(pedido));
+}
+const folioEl = document.createElement('p');
+folioEl.textContent = 'Folio ' + pedido.folio;
+document.getElementById('order-summary').before(folioEl);
 
 document.getElementById('order-summary').innerHTML = pedido.cart
   .map(
@@ -48,7 +55,7 @@ fetch('/api/crear-pedido', {
 }).catch(() => {});
 
 const sendBtn = document.getElementById('send-whatsapp-btn');
-sendBtn.href = buildWhatsAppUrl(mensaje);
+sendBtn.href = buildWhatsAppUrl('*Folio:* ' + pedido.folio + '\n' + mensaje);
 sendBtn.addEventListener('click', () => {
   if (pedido.recorrido && pedido.recorrido === window.veryJourney?.id) window.veryJourney.event('whatsapp');
   clearCart();

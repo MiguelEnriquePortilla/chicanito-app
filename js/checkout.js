@@ -159,6 +159,7 @@ document.getElementById('confirm-btn').addEventListener('click', async () => {
   }
 
   const pedido = {
+    folio: 'CC-' + crypto.randomUUID().replaceAll('-', '').slice(0,12).toUpperCase(),
     cart,
     cliente: { nombre, telefono },
     metodoEntrega,
