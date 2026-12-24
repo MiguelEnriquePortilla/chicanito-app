@@ -51,9 +51,11 @@ module.exports = async (req, res) => {
          ${notas || ''}, ${metodoPago || ''}, ${subtotal || 0}, ${envio ?? null}, ${total || 0}, ${JSON.stringify(cart || [])}) RETURNING id
     `;
 
-    if (process.env.FUDI_FUNNEL_READ && saved?.id && req.body?.recorrido) {
+    if (process.env.FUDI_FUNNEL_READ && saved?.id && (req.body?.recorrido || req.body?.directo === true)) {
       try {
-        await require('../lib/recorrido.cjs').record(sql, req.body.recorrido, 'pedido', saved.id);
+        const { record } = require('../lib/recorrido.cjs');
+        if (req.body.recorrido) await record(sql, req.body.recorrido, 'pedido', saved.id);
+        else await record(sql, require('node:crypto').randomUUID(), 'directo', saved.id);
       } catch { /* La medición nunca debe bloquear un pedido. */ }
     }
     res.status(200).json({ saved: true });
