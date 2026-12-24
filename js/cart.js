@@ -40,6 +40,7 @@ function addToCart(item) {
     menuVersion: MENU_VERSION,
   });
   saveCart(cart);
+  window.veryJourney?.event("carrito");
   return cart;
 }
 

@@ -9,6 +9,7 @@ if (cart.length === 0 || localStorage.getItem('chicanito_costillas_changed')) {
   window.location.href = 'index.html';
 }
 
+if (cart.length && !localStorage.getItem('chicanito_costillas_changed')) window.veryJourney?.event('checkout');
 const subtotal = getSubtotal(cart);
 let envio = calcularEnvio();
 const total = subtotal;
@@ -168,7 +169,7 @@ document.getElementById('confirm-btn').addEventListener('click', async () => {
     notas,
   };
 
-  sessionStorage.setItem('chicanito_pending_order', JSON.stringify({ ...pedido, metodoPago: METODO_PAGO_LABELS[metodoPago] }));
+  sessionStorage.setItem('chicanito_pending_order', JSON.stringify({ ...pedido, recorrido: window.veryJourney?.id, metodoPago: METODO_PAGO_LABELS[metodoPago] }));
   chicanitoGo('confirmacion.html');
 });
 

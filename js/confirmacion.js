@@ -50,6 +50,7 @@ fetch('/api/crear-pedido', {
 const sendBtn = document.getElementById('send-whatsapp-btn');
 sendBtn.href = buildWhatsAppUrl(mensaje);
 sendBtn.addEventListener('click', () => {
+  if (pedido.recorrido && pedido.recorrido === window.veryJourney?.id) window.veryJourney.event('whatsapp');
   clearCart();
   sessionStorage.removeItem('chicanito_pending_order');
 });

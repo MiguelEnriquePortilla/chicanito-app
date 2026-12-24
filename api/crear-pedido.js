@@ -43,14 +43,19 @@ module.exports = async (req, res) => {
 
     const { cliente, metodoEntrega, ubicacionTexto, notas, metodoPago, subtotal, envio, total, cart } = req.body || {};
 
-    await sql`
+    const [saved] = await sql`
       INSERT INTO pedidos
         (cliente_nombre, cliente_telefono, metodo_entrega, ubicacion, notas, metodo_pago, subtotal, envio, total, items)
       VALUES
         (${cliente?.nombre || ''}, ${cliente?.telefono || ''}, ${metodoEntrega || ''}, ${ubicacionTexto || ''},
-         ${notas || ''}, ${metodoPago || ''}, ${subtotal || 0}, ${envio ?? null}, ${total || 0}, ${JSON.stringify(cart || [])})
+         ${notas || ''}, ${metodoPago || ''}, ${subtotal || 0}, ${envio ?? null}, ${total || 0}, ${JSON.stringify(cart || [])}) RETURNING id
     `;
 
+    if (process.env.FUDI_FUNNEL_READ && saved?.id && req.body?.recorrido) {
+      try {
+        await require('../lib/recorrido.cjs').record(sql, req.body.recorrido, 'pedido', saved.id);
+      } catch { /* La medición nunca debe bloquear un pedido. */ }
+    }
     res.status(200).json({ saved: true });
   } catch (e) {
     res.status(200).json({ saved: false, error: String(e) });
